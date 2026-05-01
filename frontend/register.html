@@ -1,0 +1,31 @@
+<h2>Register</h2>
+
+<input id="email" placeholder="Email">
+<input id="password" placeholder="Password">
+
+<button onclick="registerUser()">Register</button>
+
+<p id="msg"></p>
+
+<script>
+async function registerUser() {
+    let res = await fetch("http://127.0.0.1:8000/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            email: email.value,
+            password: password.value
+        })
+    });
+
+    let data = await res.json();
+
+    if (res.ok) {
+        document.getElementById("msg").innerText = "Registered successfully! Go to login.";
+    } else {
+        document.getElementById("msg").innerText = data.detail || "Error";
+    }
+}
+</script>

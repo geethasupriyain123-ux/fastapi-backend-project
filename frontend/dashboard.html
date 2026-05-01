@@ -1,0 +1,90 @@
+<h2>Dashboard</h2>
+
+<input id="task" placeholder="Task">
+<button onclick="addTask()">Add</button>
+<button onclick="loadTasks()">Load</button>
+
+<ul id="list"></ul>
+
+<script>
+
+function getToken() {
+    const token = localStorage.getItem("token");
+    console.log("TOKEN CHECK:", token);
+    return token;
+}
+
+// ---------------- ADD TASK ----------------
+async function addTask() {
+    const token = getToken();
+
+    if (!token || token === "undefined") {
+        alert("Login required - token missing");
+        return;
+    }
+
+    const taskValue = document.getElementById("task").value;
+
+    const res = await fetch("http://127.0.0.1:8000/tasks", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token   // ✅ FIXED
+        },
+        body: JSON.stringify({
+            title: taskValue
+        })
+    });
+
+    const data = await res.json();
+    console.log("ADD TASK RESPONSE:", data);
+
+    if (res.ok) {
+        alert("Task added ✔");
+        loadTasks();
+    } else {
+        alert(data.detail || "Failed to add task ❌");
+    }
+}
+
+// ---------------- LOAD TASKS ----------------
+async function loadTasks() {
+    const token = getToken();
+
+    if (!token || token === "undefined") {
+        alert("Login required - token missing");
+        return;
+    }
+
+    const res = await fetch("http://127.0.0.1:8000/tasks", {
+        method: "GET",
+        headers: {
+            "Authorization": "Bearer " + token   // ✅ FIXED
+        }
+    });
+
+    const data = await res.json();
+    console.log("TASKS RESPONSE:", data);
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    if (!res.ok) {
+        alert(data.detail || "Not authorized");
+        return;
+    }
+
+    if (!Array.isArray(data)) {
+        console.error("Invalid response:", data);
+        alert("Backend error");
+        return;
+    }
+
+    data.forEach(task => {
+        const li = document.createElement("li");
+        li.innerText = task.title;
+        list.appendChild(li);
+    });
+}
+
+</script>
